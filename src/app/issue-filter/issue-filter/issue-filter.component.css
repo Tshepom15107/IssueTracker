@@ -1,0 +1,16 @@
+.filter-card {
+      margin-bottom: 20px;
+    }
+    .filter-form {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .filter-form mat-form-field {
+      min-width: 150px;
+    }
+    .btncolor{
+      background-color: #0662bd;
+      color: white;
+    }

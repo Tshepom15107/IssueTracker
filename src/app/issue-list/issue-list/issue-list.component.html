@@ -1,0 +1,86 @@
+ <div class="container">
+      <div class="header">
+        <h1>Issue Tracker</h1>
+        <button mat-fab class="btncolor" (click)="openCreateDialog()" matTooltip="Create New Issue">
+          <mat-icon>add</mat-icon>
+        </button>
+      </div>
+
+      <app-issue-filter (filterChanged)="onFilterChanged($event)"></app-issue-filter>
+
+      <mat-card *ngIf="loading" class="loading-card">
+        <mat-card-content>
+          <div class="loading-content">
+            <mat-spinner diameter="50"></mat-spinner>
+            <p>Loading issues...</p>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <div *ngIf="!loading && pagedResult" class="results-info">
+        <p>Showing {{getStartRecord()}} to {{getEndRecord()}} of {{pagedResult.totalCount}} issues</p>
+      </div>
+
+      <div class="issues-grid">
+        <mat-card *ngFor="let issue of issues" class="issue-card" [class.high-priority]="issue.priority >= 2">
+          <mat-card-header>
+            <mat-card-title>{{issue.title}}</mat-card-title>
+            <mat-card-subtitle>
+              <span class="issue-id">#{{issue.id}}</span>
+              <span class="issue-age">{{getIssueAge(issue.createdAt)}} ago</span>
+            </mat-card-subtitle>
+          </mat-card-header>
+          
+          <mat-card-content>
+            <p *ngIf="issue.description" class="description">{{issue.description}}</p>
+            <div class="issue-metadata">
+              <mat-chip-list>
+                <mat-chip [ngClass]="'status-' + getStatusClass(issue.status)">
+                  <mat-icon>{{getStatusIcon(issue.status)}}</mat-icon>
+                  {{getStatusLabel(issue.status)}}
+                </mat-chip>
+                <mat-chip [ngClass]="'priority-' + getPriorityClass(issue.priority)">
+                  <mat-icon>{{getPriorityIcon(issue.priority)}}</mat-icon>
+                  {{getPriorityLabel(issue.priority)}}
+                </mat-chip>
+              </mat-chip-list>
+            </div>
+          </mat-card-content>
+          
+          <mat-card-actions>
+            <button mat-button color="primary" (click)="openEditDialog(issue)">
+              <mat-icon>edit</mat-icon>
+              Edit
+            </button>
+            <button mat-button color="warn" (click)="deleteIssue(issue)">
+              <mat-icon>delete</mat-icon>
+              Delete
+            </button>
+          </mat-card-actions>
+        </mat-card>
+      </div>
+
+      <mat-card *ngIf="!loading && issues.length === 0" class="empty-state">
+        <mat-card-content>
+          <div class="empty-content">
+            <mat-icon>bug_report</mat-icon>
+            <h3>No issues found</h3>
+            <p>Create your first issue or adjust your filters.</p>
+            <button mat-raised-button color="primary" (click)="openCreateDialog()">
+              <mat-icon>add</mat-icon>
+              Create Issue
+            </button>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-paginator 
+        *ngIf="pagedResult && pagedResult.totalCount > 0"
+        [length]="pagedResult.totalCount"
+        [pageSize]="currentFilter.pageSize"
+        [pageIndex]="currentFilter.page - 1"
+        [pageSizeOptions]="[5, 10, 25, 50]"
+        (page)="onPageChanged($event)"
+        showFirstLastButtons>
+      </mat-paginator>
+    </div>
